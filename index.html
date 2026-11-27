@@ -13,7 +13,7 @@
   <header class="topbar">
     <div class="brand">
       <label class="logo-wrap" title="Klik untuk mengganti logo">
-        <img id="logo" src="logo.svg" alt="Logo">
+        <img id="logo" src="img/Logo-wa.png" alt="Logo">
         <input type="file" id="logoInput" accept="image/*" hidden>
       </label>
       <div>
@@ -40,6 +40,18 @@
         </label>
         <label>Jurusan
           <input type="text" id="jurusan" required placeholder="Contoh: Teknik Informatika">
+        </label>
+
+        <label>Divisi
+          <select id="divisi" required>
+            <option value="" disabled selected>Pilih divisi</option>
+            <option value="Organisasi">Organisasi</option>
+            <option value="Minat Bakat">Minat Bakat</option>
+            <option value="Kaderisasi">Kaderisasi</option>
+            <option value="Media">Media</option>
+            <option value="BPH">BPH</option>
+            <option value="PH (Koor)">PH (Koor)</option>
+          </select>
         </label>
 
         <fieldset>
@@ -75,6 +87,15 @@
 
       <div class="filters">
         <input type="search" id="cari" placeholder="Cari nama, panggilan, atau jurusan">
+        <select id="filterDivisi">
+          <option value="">Semua divisi</option>
+            <option value="Organisasi">Organisasi</option>
+            <option value="Minat Bakat">Minat Bakat</option>
+            <option value="Kaderisasi">Kaderisasi</option>
+            <option value="Media">Media</option>
+            <option value="BPH">BPH</option>
+            <option value="PH (Koor)">PH (Koor)</option>
+        </select>
         <select id="filterStatus">
           <option value="">Semua status</option>
           <option value="Hadir">Hadir</option>
@@ -86,7 +107,7 @@
         <table>
           <thead>
             <tr>
-              <th>No</th><th>Nama</th><th>Panggilan</th><th>Jurusan</th>
+              <th>No</th><th>Nama</th><th>Panggilan</th><th>Jurusan</th><th>Divisi</th>
               <th>Status</th><th>Keterangan</th><th>Waktu</th><th></th>
             </tr>
           </thead>
