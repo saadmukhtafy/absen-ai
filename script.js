@@ -23,7 +23,7 @@ async function muatDatabase() {
   } catch (e) { /* dibuka via file:// -> mulai dari kosong */ }
 }
 function simpanDatabase() {
-  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { }
 }
 function unduhJson() {
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
@@ -37,17 +37,19 @@ function unduhJson() {
 
 /* ---------- Tampilan ---------- */
 function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function waktu(iso) {
-  return new Date(iso).toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  return new Date(iso).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 function dataTersaring() {
   const q = $('cari').value.trim().toLowerCase();
   const st = $('filterStatus').value;
+  const dv = $('filterDivisi').value;
   return db.absensi.filter(r =>
     (!st || r.status === st) &&
-    (!q || [r.nama, r.panggilan, r.jurusan].some(v => v.toLowerCase().includes(q)))
+    (!dv || r.divisi === dv) &&
+    (!q || [r.nama, r.panggilan, r.jurusan, r.divisi || ''].some(v => v.toLowerCase().includes(q)))
   );
 }
 function render() {
@@ -58,6 +60,7 @@ function render() {
       <td><b>${esc(r.nama)}</b></td>
       <td>${esc(r.panggilan)}</td>
       <td>${esc(r.jurusan)}</td>
+      <td>${esc(r.divisi) || '-'}</td>
       <td><span class="badge ${r.status.toLowerCase()}">${r.status}</span></td>
       <td>${esc(r.keterangan) || '-'}</td>
       <td>${waktu(r.waktu)}</td>
@@ -92,6 +95,7 @@ $('formAbsen').addEventListener('submit', e => {
     nama: $('nama').value.trim(),
     panggilan: $('panggilan').value.trim(),
     jurusan: $('jurusan').value.trim(),
+    divisi: $('divisi').value,
     status,
     keterangan,
     waktu: new Date().toISOString()
@@ -117,6 +121,7 @@ $('btnHapusSemua').addEventListener('click', () => {
 });
 $('cari').addEventListener('input', render);
 $('filterStatus').addEventListener('change', render);
+$('filterDivisi').addEventListener('change', render);
 $('btnExport').addEventListener('click', unduhJson);
 
 $('importInput').addEventListener('change', e => {
@@ -187,12 +192,12 @@ $('btnPdf').addEventListener('click', async () => {
 
   doc.autoTable({
     startY: 47,
-    head: [['No', 'Nama', 'Panggilan', 'Jurusan', 'Status', 'Keterangan', 'Waktu']],
-    body: rows.map((r, i) => [i + 1, r.nama, r.panggilan, r.jurusan, r.status, r.keterangan || '-', waktu(r.waktu)]),
+    head: [['No', 'Nama', 'Panggilan', 'Jurusan', 'Divisi', 'Status', 'Keterangan', 'Waktu']],
+    body: rows.map((r, i) => [i + 1, r.nama, r.panggilan, r.jurusan, r.divisi || '-', r.status, r.keterangan || '-', waktu(r.waktu)]),
     styles: { font: 'helvetica', fontSize: 9, cellPadding: 3, textColor: [43, 26, 23], lineColor: [230, 215, 188] },
     headStyles: { fillColor: [179, 32, 42], textColor: [251, 243, 228] },
     alternateRowStyles: { fillColor: [251, 243, 228] },
-    columnStyles: { 0: { cellWidth: 12 }, 4: { cellWidth: 22 } },
+    columnStyles: { 0: { cellWidth: 12 }, 5: { cellWidth: 20 } },
     didDrawPage: d => {
       doc.setFontSize(8); doc.setTextColor(122, 98, 92);
       doc.text('Halaman ' + d.pageNumber, lebar - 14, doc.internal.pageSize.getHeight() - 8, { align: 'right' });
@@ -204,7 +209,7 @@ $('btnPdf').addEventListener('click', async () => {
 
 /* ---------- Mulai ---------- */
 (async function init() {
-  $('tanggalHariIni').textContent = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  $('tanggalHariIni').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   await muatDatabase();
   render();
 })();
